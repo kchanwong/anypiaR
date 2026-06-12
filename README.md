@@ -1,6 +1,6 @@
 # anypiaR
 
-Pure-R port of the core **old-age (retirement) benefit calculation** from the
+R port of the core **old-age (retirement) benefit calculation** from the
 Social Security Administration's ANYPIA Detailed Calculator (`oactobjs`
 library, 2025 Trustees Report vintage).
 
