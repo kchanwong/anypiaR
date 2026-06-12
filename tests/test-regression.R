@@ -31,7 +31,52 @@ run_batch <- function(cases_f, earn_f, oracle_f) {
 
 n1 <- run_batch("cases.csv",  "earnings.csv",  "oracle.csv")
 n2 <- run_batch("cases3.csv", "earnings3.csv", "oracle3.csv")
-cat("oracle regression:", n1 + n2, "cases match exactly\n")
+cat("oracle regression (old-age):", n1 + n2, "cases match exactly\n")
+
+# ---- disability and survivor oracle batches ----
+run_disurv <- function(cases_f, fam_f, earn_f, oracle_f) {
+  td     <- function(f) system.file("testdata", f, package = "anypiaR")
+  cases  <- utils::read.csv(td(cases_f), colClasses = "character")
+  fam    <- utils::read.csv(td(fam_f), colClasses = "character")
+  earn   <- utils::read.csv(td(earn_f))
+  oracle <- utils::read.csv(td(oracle_f), colClasses = c(bic = "character"))
+  bad <- character(0)
+  chk <- function(nm, what, r, s) {
+    if (abs(r - s) >= 0.005)
+      bad <<- c(bad, sprintf("%s %s: R %.2f vs SSA %.2f", nm, what, r, s))
+  }
+  for (i in seq_len(nrow(cases))) {
+    cs <- cases[i, ]
+    e  <- earn[earn$name == cs$name, ]
+    ev <- stats::setNames(e$earnings, e$year)
+    o  <- oracle[oracle$name == cs$name, ]
+    if (cs$type == "DI") {
+      b <- ss_disability(cs$dob, ev, onset = cs$death_or_onset,
+                         claim = cs$ent,
+                         benefit_date = if (nzchar(cs$ben)) cs$ben else NULL)
+      chk(cs$name, "pia", b$pia, o$pia)
+      chk(cs$name, "mfb", b$mfb, o$mfb)
+      chk(cs$name, "ben", b$benefit, o$benefit)
+    } else {
+      fm <- fam[fam$name == cs$name, ]
+      surv <- data.frame(bic = substr(fm$bic, 1, 1), dob = fm$dob,
+                         claim = fm$claim,
+                         onset = ifelse(nzchar(fm$onset), fm$onset, NA))
+      b <- ss_survivor(cs$dob, ev, death = cs$death_or_onset,
+                       survivors = surv, benefit_date = cs$ben)
+      chk(cs$name, "pia", b$pia, o$pia[1])
+      chk(cs$name, "mfb", b$mfb, o$mfb[1])
+      for (j in seq_len(nrow(fm))) {
+        chk(cs$name, fm$bic[j], b$survivors$benefit[j], o$benefit[j])
+      }
+    }
+  }
+  if (length(bad)) stop("DI/survivor mismatches:\n", paste(bad, collapse = "\n"))
+  nrow(cases)
+}
+n3 <- run_disurv("cases4.csv", "fam4.csv", "earnings4.csv", "oracle4.csv")
+n4 <- run_disurv("cases5.csv", "fam5.csv", "earnings5.csv", "oracle5.csv")
+cat("oracle regression (DI/survivor):", n3 + n4, "cases match exactly\n")
 
 # ---- unit checks for components ----
 stopifnot(

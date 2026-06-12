@@ -1,18 +1,21 @@
 Package: anypiaR
 Type: Package
 Title: Social Security Old-Age Benefit Calculator (Port of SSA's ANYPIA Detailed Calculator)
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: c(person("Krit", "Chanwong", email = "kchanwong@cato.org", role = c("aut", "cre")))
-Description: Pure-R port of the core old-age (retirement) benefit calculation
-    from the Social Security Administration's ANYPIA Detailed Calculator
-    (oactobjs, 2025 Trustees Report vintage). Implements the post-1977-law
-    wage-indexed method: wage indexing of earnings, AIME, bend-point PIA
-    formula, year-by-year COLA application with statutory rounding, early
-    retirement reduction, delayed retirement credits, maximum family benefit,
-    and the (now-repealed) Windfall Elimination Provision. Historical
-    parameters (AWI, COLAs, taxable maxima, QC amounts) and 2025 Trustees
-    Report assumption sets are extracted directly from SSA's source code.
-    Validated case-by-case against a compiled build of SSA's anypiab engine.
+Description: Pure-R port of the core benefit calculations from the Social
+    Security Administration's ANYPIA Detailed Calculator (oactobjs, 2025
+    Trustees Report vintage): old-age (retirement), disabled-worker (DIB)
+    including the non-freeze computation and the 1980 DI family maximum, and
+    survivor benefits (deceased-worker PIA, re-indexed widow(er) guarantee,
+    aged and disabled widow(er)s, children, mothers/fathers, family-maximum
+    proration). Implements the post-1977-law wage-indexed method with
+    statutory rounding, COLAs, early retirement reduction, delayed retirement
+    credits, the special minimum, reform-scenario levers, and the
+    (now-repealed) Windfall Elimination Provision. Historical parameters and
+    2025 Trustees Report assumption sets are extracted directly from SSA's
+    source code. Validated case-by-case against a compiled build of SSA's
+    anypiab engine.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.0)

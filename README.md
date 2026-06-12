@@ -1,8 +1,9 @@
 # anypiaR
 
-R port of the core **old-age (retirement) benefit calculation** from the
-Social Security Administration's ANYPIA Detailed Calculator (`oactobjs`
-library, 2025 Trustees Report vintage).
+R port of the core benefit calculations from the Social Security
+Administration's ANYPIA Detailed Calculator (`oactobjs` library, 2025
+Trustees Report vintage): **old-age (retirement)**, **disabled-worker
+(DIB)**, and **survivor** benefits.
 
 ## Validation
 
@@ -11,13 +12,21 @@ SSA's C++ source (file/line citations in the R comments and
 `inst/calc_spec.md`). The package was then cross-validated against a compiled
 build of SSA's own `anypiab` batch engine:
 
-**284 of 284 test cases match exactly** on PIA, maximum family benefit, and
-monthly benefit amount — including early/delayed claims, Jan-1 and Feb-29
-birthdays, the WEP repeal boundary (Dec 2023 vs Jan 2024 benefit dates), the
-DRC cap at age 70, COLA-month boundaries, sparse careers, taxable-maximum
-earners, special-minimum cases, and future claims under Trustees Report
-alternatives I-IV. A 92-case oracle subset ships inside the package
-(`inst/testdata/`) and runs automatically under `R CMD check` (`tests/`).
+**Old-age: 284 of 284 test cases match exactly** on PIA, maximum family
+benefit, and monthly benefit — including early/delayed claims, Jan-1 and
+Feb-29 birthdays, the WEP repeal boundary (Dec 2023 vs Jan 2024 benefit
+dates), the DRC cap at age 70, COLA-month boundaries, sparse careers,
+taxable-maximum earners, special-minimum cases, and future claims under
+Trustees Report alternatives I-IV.
+
+**Disability & survivors: 662 of 662 validated quantities match exactly**
+across 156 cases — DIB with freeze and non-freeze computations and all three
+DI family-maximum cap types; survivor cases covering aged widow(er)s (incl.
+the re-indexed widow guarantee), disabled widow(er)s, children,
+mothers/fathers, and multi-beneficiary families with binding family maxima.
+
+A 248-case oracle subset ships inside the package (`inst/testdata/`) and
+runs automatically under `R CMD check` (`tests/`).
 
 ## Install
 
@@ -96,12 +105,33 @@ Levers combine in one call. The MFB formula stays current-law, and reform
 results are arithmetic on top of the validated current-law core (they cannot
 be checked against SSA's engine, which models current law only).
 
+## Disability and survivors
+
+```r
+# Disabled worker: onset Feb 2020, entitled after the 5-month waiting period
+ss_disability("1970-03-15", earnings, onset = "2020-02-10")
+
+# Survivors: aged widow + child of a worker who died in 2022
+surv <- data.frame(bic   = c("D", "C"),
+                   dob   = c("1962-05-10", "2010-09-01"),
+                   claim = c("2024-06", "2022-04"))
+ss_survivor("1960-08-15", earnings, death = "2022-03-20",
+            survivors = surv, benefit_date = "2024-06")
+```
+
+BIC types: `D` aged widow(er) (60+), `W` disabled widow(er) (50-59, supply
+`onset`), `C` child, `E` mother/father. Benefits are computed in SSA's
+statutory order: full benefit by type, family-maximum proration, then age
+reduction (28.5\% max for aged widow(er)s, flat 71.5\% for disabled
+widow(er)s).
+
 ## Scope and limitations
 
-Implements the post-1977-law **wage-indexed** method plus the **special
-minimum**, for **old-age** benefits with eligibility (age 62) in **1979 or
-later**. Not implemented: disability and survivor calculations, old-start and
-PIA-table methods (pre-1979 eligibility), totalization, railroad/military
+Implements the post-1977-law **wage-indexed** method (freeze and non-freeze)
+plus the **special minimum**, for eligibility in **1979 or later**. Not
+implemented: old-start and PIA-table methods (pre-1979 eligibility), the DIB
+guarantee for repeat disability spells, prior reduced-OAB interactions,
+RIB-LIM (widow of an early-claiming worker), totalization, railroad/military
 credits, the earnings test, and earnings *projections* (supply actual or
 assumed nominal earnings yourself). The rare "support PIA" path for delayed
 claims uses the wage-indexed PIA as support (exact in all tested cases).
