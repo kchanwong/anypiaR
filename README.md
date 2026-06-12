@@ -16,16 +16,17 @@ monthly benefit amount — including early/delayed claims, Jan-1 and Feb-29
 birthdays, the WEP repeal boundary (Dec 2023 vs Jan 2024 benefit dates), the
 DRC cap at age 70, COLA-month boundaries, sparse careers, taxable-maximum
 earners, special-minimum cases, and future claims under Trustees Report
-alternatives I-IV. See `../validation/`. A 92-case oracle subset ships inside
-the package and runs automatically under `R CMD check` (`tests/`).
+alternatives I-IV. A 92-case oracle subset ships inside the package
+(`inst/testdata/`) and runs automatically under `R CMD check` (`tests/`).
 
 ## Install
 
 ```r
-# from the folder containing anypiaR/
-# (no compiler needed -- pure R)
-install.packages("anypiaR", repos = NULL, type = "source")
+# install.packages("remotes")
+remotes::install_github("kchanwong/anypiaR")
 ```
+
+Pure R — no compiler needed.
 
 ## Use
 
